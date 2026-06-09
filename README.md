@@ -1,12 +1,16 @@
-# claude-configs
+# spiral-buddy-mcp
 
-Claude Code / Claude Desktop 설정 파일 모음.  
-새 PC에서 `git clone` 후 설치 스크립트 한 번으로 세팅 완료.
+Claude Code / Claude Desktop 설정 파일 + MCP 소스 모음.  
+`git clone` 후 설치 스크립트 한 번으로 세팅 완료.
 
 ## 구조
 
 ```
-claude-configs/
+spiral-buddy-mcp/
+├── mcp/
+│   ├── src/          # MCP 서버 소스 (TypeScript)
+│   ├── package.json
+│   └── tsconfig.json
 ├── global/
 │   ├── agents/spiral-buddy.md       # 전역 에이전트 (~/.claude/agents/)
 │   └── skills/spiral-buddy.md       # 전역 스킬 (~/.claude/skills/)
@@ -14,9 +18,10 @@ claude-configs/
 │   └── claude_desktop_config.json   # Desktop MCP 설정 템플릿
 ├── projects/
 │   └── iq-spiral-buddy/
-│       ├── agents/spiral-buddy.md   # 프로젝트 에이전트
-│       ├── .mcp.json                # 프로젝트 MCP 설정
-│       └── settings/settings.json  # 훅 설정
+│       ├── agents/spiral-buddy.md
+│       ├── .mcp.json
+│       └── settings/settings.json
+├── config.example.json              # 사용자 설정 템플릿
 ├── install.ps1                      # Windows 설치 스크립트
 └── install.sh                       # macOS 설치 스크립트
 ```
@@ -27,8 +32,9 @@ claude-configs/
 |---|---|---|
 | Node.js | [nodejs.org](https://nodejs.org) | `brew install node` |
 | Git | [git-scm.com](https://git-scm.com) | `brew install git` |
-| iq-spiral-buddy 레포 | 로컬에 clone 되어 있어야 함 | 동일 |
 | Obsidian | Vault 경로 알고 있어야 함 | 동일 |
+
+> **iq-spiral-buddy 레포 별도 clone 불필요** — MCP 소스가 이 레포 `mcp/` 안에 포함되어 있습니다.
 
 > **API Key 불필요** — Claude Desktop OAuth 토큰을 사용하므로 `ANTHROPIC_API_KEY` 없어도 됩니다.
 
@@ -39,13 +45,11 @@ claude-configs/
 ### 1. 레포 clone
 
 ```powershell
-git clone <repo-url>
-cd claude-configs
+git clone https://github.com/jason0904/spiral-buddy-mcp.git
+cd spiral-buddy-mcp
 ```
 
 ### 2. 설치 스크립트 실행
-
-PowerShell을 **관리자 권한**으로 열고 실행 (junction 생성에 필요):
 
 ```powershell
 .\install.ps1
@@ -55,17 +59,18 @@ PowerShell을 **관리자 권한**으로 열고 실행 (junction 생성에 필�
 
 | 항목 | 예시 |
 |---|---|
-| iq-spiral-buddy 레포 경로 | `C:\Projects\iq-spiral-buddy` |
 | Obsidian Vault 경로 | `C:\Users\YourName\Documents\Obsidian Vault` |
 | Vault 이름 | `Obsidian Vault` |
+
+입력한 값은 `config.json`에 저장되어 **다음 실행 시 재입력 불필요**합니다.
 
 ### 3. 설치 결과
 
 | 생성되는 것 | 위치 |
 |---|---|
+| MCP 의존성 | `mcp/node_modules/` (npm install 자동 실행) |
 | 전역 에이전트 | `~\.claude\agents\spiral-buddy.md` |
 | 전역 스킬 | `~\.claude\skills\spiral-buddy.md` |
-| MCP 심링크 | `C:\mcp-spiral` → iq-spiral-buddy 레포 |
 | Desktop MCP 설정 | `%APPDATA%\Claude\claude_desktop_config.json` |
 
 ### 4. Claude Desktop 재시작
@@ -79,8 +84,8 @@ PowerShell을 **관리자 권한**으로 열고 실행 (junction 생성에 필�
 ### 1. 레포 clone
 
 ```bash
-git clone <repo-url>
-cd claude-configs
+git clone https://github.com/jason0904/spiral-buddy-mcp.git
+cd spiral-buddy-mcp
 ```
 
 ### 2. 설치 스크립트 실행
@@ -93,19 +98,16 @@ bash install.sh
 
 | 항목 | 예시 |
 |---|---|
-| iq-spiral-buddy 레포 경로 | `/Users/yourname/Projects/iq-spiral-buddy` |
 | Obsidian Vault 경로 | `/Users/yourname/Documents/Obsidian Vault` |
 | Vault 이름 | `Obsidian Vault` |
-
-> 심링크 생성 시 `sudo` 권한을 요청합니다.
 
 ### 3. 설치 결과
 
 | 생성되는 것 | 위치 |
 |---|---|
+| MCP 의존성 | `mcp/node_modules/` (npm install 자동 실행) |
 | 전역 에이전트 | `~/.claude/agents/spiral-buddy.md` |
 | 전역 스킬 | `~/.claude/skills/spiral-buddy.md` |
-| MCP 심링크 | `/usr/local/mcp-spiral` → iq-spiral-buddy 레포 |
 | Desktop MCP 설정 | `~/Library/Application Support/Claude/claude_desktop_config.json` |
 
 ### 4. Claude Desktop 재시작
@@ -116,34 +118,22 @@ bash install.sh
 
 ## 프로젝트별 설정 적용
 
-`projects/` 디렉토리 아래 프로젝트별 `.claude/` 설정이 있습니다.  
-해당 레포에 수동으로 복사해서 사용하세요.
+설치 스크립트 실행 중 Step 4에서 특정 프로젝트에 `.mcp.json`을 배포할 수 있습니다.  
+프로젝트 경로를 입력하면 아래 파일이 자동으로 복사됩니다:
 
-**예시 — iq-spiral-buddy:**
-
-```bash
-# macOS / Git Bash
-cp projects/iq-spiral-buddy/agents/spiral-buddy.md  <레포경로>/.claude/agents/
-cp projects/iq-spiral-buddy/.mcp.json               <레포경로>/.claude/.mcp.json
-cp projects/iq-spiral-buddy/settings/settings.json  <레포경로>/.claude/settings.json
-```
-
-```powershell
-# Windows
-Copy-Item projects\iq-spiral-buddy\agents\spiral-buddy.md  <레포경로>\.claude\agents\
-Copy-Item projects\iq-spiral-buddy\.mcp.json               <레포경로>\.claude\.mcp.json
-Copy-Item projects\iq-spiral-buddy\settings\settings.json  <레포경로>\.claude\settings.json
-```
+| 파일 | 위치 |
+|---|---|
+| `.mcp.json` | `<프로젝트>/.claude/.mcp.json` |
+| `agents/spiral-buddy.md` | `<프로젝트>/.claude/agents/` |
+| `settings.json` | `<프로젝트>/.claude/settings.json` |
 
 ---
 
 ## 설정 변경 후 업데이트
 
-에이전트 프롬프트나 설정을 수정했을 때 레포에 반영하는 방법:
-
 ```bash
-# 변경된 파일을 레포로 복사 후 커밋
-git add -A
-git commit -m "update: spiral-buddy 프롬프트 수정"
-git push
+git pull
+bash install.sh   # 또는 .\install.ps1
 ```
+
+`config.json`이 있으면 저장된 값으로 자동 적용됩니다.
