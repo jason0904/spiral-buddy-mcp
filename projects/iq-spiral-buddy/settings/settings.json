@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SubagentStart": [
+      {
+        "matcher": "spiral-buddy",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "spiral_buddy",
+            "tool": "spiral_list_notes",
+            "input": {}
+          }
+        ]
+      }
+    ]
+  }
+}

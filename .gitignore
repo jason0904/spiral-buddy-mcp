@@ -1,0 +1,7 @@
+# 민감 정보 제외
+*.env
+secrets.*
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "spiral_buddy": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\mcp-spiral\\node_modules\\tsx\\dist\\cli.mjs",
+        "C:\\mcp-spiral\\src\\mcp.ts"
+      ],
+      "env": {
+        "ANTHROPIC_API_KEY": "not-used",
+        "SPIRAL_VAULT_PATH": "%%VAULT_PATH%%",
+        "SPIRAL_VAULT_NAME": "%%VAULT_NAME%%"
+      }
+    }
+  }
+}
