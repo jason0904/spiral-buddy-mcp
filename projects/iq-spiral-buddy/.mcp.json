@@ -1,15 +1,15 @@
 {
   "mcpServers": {
     "spiral_buddy": {
-      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "command": "%%NODE_PATH%%",
       "args": [
-        "C:\\mcp-spiral\\node_modules\\tsx\\dist\\cli.mjs",
-        "C:\\mcp-spiral\\src\\mcp.ts"
+        "%%MCP_DIR%%\\node_modules\\tsx\\dist\\cli.mjs",
+        "%%MCP_DIR%%\\src\\mcp.ts"
       ],
       "env": {
         "ANTHROPIC_API_KEY": "not-used",
-        "SPIRAL_VAULT_PATH": "C:\\Users\\Jeshin Kim\\Documents\\Obsidian Vault",
-        "SPIRAL_VAULT_NAME": "Obsidian Vault"
+        "SPIRAL_VAULT_PATH": "%%VAULT_PATH%%",
+        "SPIRAL_VAULT_NAME": "%%VAULT_NAME%%"
       }
     }
   }

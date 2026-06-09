@@ -2,6 +2,12 @@
 *.env
 secrets.*
 
+# 사용자별 설정 (config.example.json 참고)
+config.json
+
+# MCP 의존성 (npm install로 생성)
+mcp/node_modules/
+
 # OS
 .DS_Store
 Thumbs.db

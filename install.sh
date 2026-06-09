@@ -1,105 +1,137 @@
 #!/bin/bash
 # Claude Configs — macOS 설치 스크립트
 # 새 PC에서: git clone 후 bash install.sh 실행
-# 전제: Node.js, git 설치되어 있어야 함 (brew install node 권장)
+# 전제: Node.js 설치되어 있어야 함 (brew install node 권장)
 
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_PATH="$SCRIPT_DIR/config.json"
+MCP_DIR="$SCRIPT_DIR/mcp"
 
 echo ""
 echo "=== Claude Configs 설치 (macOS) ==="
 
-# --- 입력값 수집 ---
-read -p "iq-spiral-buddy 레포 경로 (예: /Users/yourname/Projects/iq-spiral-buddy): " SPIRAL_REPO_PATH
-read -p "Obsidian Vault 경로 (예: /Users/yourname/Documents/Obsidian Vault): " VAULT_PATH
-read -p "Vault 이름 (예: Obsidian Vault): " VAULT_NAME
+# --- config.json 로드 ---
+VAULT_PATH=""
+VAULT_NAME=""
 
-# Node 경로 자동 감지 (Apple Silicon: /opt/homebrew, Intel: /usr/local)
+if [ -f "$CONFIG_PATH" ]; then
+    echo "  config.json 발견 — 저장된 설정을 불러옵니다."
+    VAULT_PATH=$(python3 -c "import json; d=json.load(open('$CONFIG_PATH')); print(d.get('vaultPath',''))")
+    VAULT_NAME=$(python3 -c "import json; d=json.load(open('$CONFIG_PATH')); print(d.get('vaultName',''))")
+fi
+
+# --- 입력값 수집 ---
+read -p "Obsidian Vault 경로 [${VAULT_PATH:-예: /Users/yourname/Documents/Obsidian Vault}]: " INPUT
+[ -n "$INPUT" ] && VAULT_PATH="$INPUT"
+
+read -p "Vault 이름 [${VAULT_NAME:-예: Obsidian Vault}]: " INPUT
+[ -n "$INPUT" ] && VAULT_NAME="$INPUT"
+
+# --- config.json 저장 ---
+python3 -c "
+import json
+data = {'vaultPath': '$VAULT_PATH', 'vaultName': '$VAULT_NAME'}
+with open('$CONFIG_PATH', 'w') as f:
+    json.dump(data, f, indent=2, ensure_ascii=False)
+print('  ✓ config.json 저장됨')
+"
+
+# --- Node.js 경로 감지 ---
 NODE_PATH=$(which node 2>/dev/null || echo "")
 if [ -z "$NODE_PATH" ]; then
     echo "❌ Node.js를 찾을 수 없습니다. brew install node 후 다시 실행하세요."
     exit 1
 fi
-echo "  Node.js 감지: $NODE_PATH"
+echo "  Node.js: $NODE_PATH"
 
-# --- 1. 글로벌 에이전트 ---
+# --- 1. MCP 의존성 설치 ---
 echo ""
-echo "[1/4] 글로벌 에이전트 설치..."
-mkdir -p "$HOME/.claude/agents"
+echo "[1/4] MCP 의존성 설치 (npm install)..."
+cd "$MCP_DIR"
+npm install --prefer-offline 2>/dev/null || npm install
+cd "$SCRIPT_DIR"
+
+TSX_PATH="$MCP_DIR/node_modules/tsx/dist/cli.mjs"
+if [ ! -f "$TSX_PATH" ]; then
+    echo "❌ npm install 실패. 인터넷 연결 확인 후 다시 시도하세요."
+    exit 1
+fi
+echo "  ✓ node_modules 준비 완료"
+
+# --- 2. 글로벌 에이전트 / 스킬 ---
+echo ""
+echo "[2/4] 글로벌 에이전트 / 스킬 설치..."
+mkdir -p "$HOME/.claude/agents" "$HOME/.claude/skills"
 cp "$SCRIPT_DIR/global/agents/spiral-buddy.md" "$HOME/.claude/agents/spiral-buddy.md"
+cp "$SCRIPT_DIR/global/skills/spiral-buddy.md"  "$HOME/.claude/skills/spiral-buddy.md"
 echo "  ✓ ~/.claude/agents/spiral-buddy.md"
-
-# --- 2. 글로벌 스킬 ---
-echo ""
-echo "[2/4] 글로벌 스킬 설치..."
-mkdir -p "$HOME/.claude/skills"
-cp "$SCRIPT_DIR/global/skills/spiral-buddy.md" "$HOME/.claude/skills/spiral-buddy.md"
 echo "  ✓ ~/.claude/skills/spiral-buddy.md"
 
-# --- 3. /usr/local/mcp-spiral 심링크 생성 ---
-echo ""
-echo "[3/4] /usr/local/mcp-spiral 심링크 생성..."
-MCP_LINK="/usr/local/mcp-spiral"
-if [ -L "$MCP_LINK" ] || [ -e "$MCP_LINK" ]; then
-    echo "  이미 존재함, 건너뜀 ($MCP_LINK)"
-else
-    sudo ln -s "$SPIRAL_REPO_PATH" "$MCP_LINK"
-    echo "  ✓ $MCP_LINK -> $SPIRAL_REPO_PATH"
-fi
+# --- 플레이스홀더 치환 ---
+render_template() {
+    local content="$1"
+    content="${content//%%NODE_PATH%%/$NODE_PATH}"
+    content="${content//%%MCP_DIR%%/$MCP_DIR}"
+    content="${content//%%VAULT_PATH%%/$VAULT_PATH}"
+    content="${content//%%VAULT_NAME%%/$VAULT_NAME}"
+    echo "$content"
+}
 
-# tsx 경로 확인
-TSX_PATH="$MCP_LINK/node_modules/tsx/dist/cli.mjs"
-if [ ! -f "$TSX_PATH" ]; then
-    echo "  ⚠ tsx를 찾을 수 없음. iq-spiral-buddy에서 pnpm install 먼저 실행하세요."
-fi
-
-# --- 4. Claude Desktop config ---
+# --- 3. Claude Desktop config ---
 echo ""
-echo "[4/4] Claude Desktop 설정 적용..."
+echo "[3/4] Claude Desktop 설정 적용..."
 DESKTOP_CONFIG_DIR="$HOME/Library/Application Support/Claude"
 mkdir -p "$DESKTOP_CONFIG_DIR"
 TARGET="$DESKTOP_CONFIG_DIR/claude_desktop_config.json"
 
-# 플레이스홀더 치환
-VAULT_PATH_ESCAPED="${VAULT_PATH//\//\\/}"
-NEW_MCP_BLOCK=$(cat "$SCRIPT_DIR/desktop/claude_desktop_config.json" \
-    | sed "s|%%VAULT_PATH%%|$VAULT_PATH|g" \
-    | sed "s|%%VAULT_NAME%%|$VAULT_NAME|g" \
-    | sed "s|C:\\\\\\\\Program Files\\\\\\\\nodejs\\\\\\\\node.exe|$NODE_PATH|g" \
-    | sed "s|C:\\\\\\\\mcp-spiral|$MCP_LINK|g" \
-    | sed 's|\\\\|/|g')
+TEMPLATE=$(cat "$SCRIPT_DIR/desktop/claude_desktop_config.json")
+RENDERED=$(render_template "$TEMPLATE")
 
 if [ -f "$TARGET" ]; then
-    echo "  기존 claude_desktop_config.json 발견 — mcpServers 항목만 병합합니다"
-    # Python으로 JSON 병합 (macOS 기본 탑재)
+    echo "  기존 파일 발견 — mcpServers 항목만 병합합니다"
     python3 - <<EOF
-import json, sys
+import json
 
 with open('$TARGET', 'r') as f:
     existing = json.load(f)
 
-new_config = $NEW_MCP_BLOCK
+new_config = $RENDERED
 
 if 'mcpServers' not in existing:
     existing['mcpServers'] = {}
-
 existing['mcpServers']['spiral_buddy'] = new_config['mcpServers']['spiral_buddy']
 
 with open('$TARGET', 'w') as f:
     json.dump(existing, f, indent=2, ensure_ascii=False)
-
 print("  ✓ mcpServers.spiral_buddy 병합 완료")
 EOF
 else
-    echo "$NEW_MCP_BLOCK" > "$TARGET"
+    echo "$RENDERED" > "$TARGET"
     echo "  ✓ $TARGET 생성 완료"
+fi
+
+# --- 4. 프로젝트 .mcp.json (선택) ---
+echo ""
+echo "[4/4] Claude Code 프로젝트 설정 적용..."
+read -p "  특정 프로젝트에 .mcp.json을 배포할까요? (y/N): " APPLY_PROJECT
+if [ "$APPLY_PROJECT" = "y" ] || [ "$APPLY_PROJECT" = "Y" ]; then
+    read -p "  프로젝트 경로 (예: /Users/yourname/Projects/my-project): " PROJECT_PATH
+    CLAUDE_DIR="$PROJECT_PATH/.claude"
+    mkdir -p "$CLAUDE_DIR/agents"
+
+    MCP_TEMPLATE=$(cat "$SCRIPT_DIR/projects/iq-spiral-buddy/.mcp.json")
+    render_template "$MCP_TEMPLATE" > "$CLAUDE_DIR/.mcp.json"
+
+    cp "$SCRIPT_DIR/projects/iq-spiral-buddy/agents/spiral-buddy.md" "$CLAUDE_DIR/agents/spiral-buddy.md"
+    cp "$SCRIPT_DIR/projects/iq-spiral-buddy/settings/settings.json" "$CLAUDE_DIR/settings.json"
+    echo "  ✓ $CLAUDE_DIR/.mcp.json"
+    echo "  ✓ $CLAUDE_DIR/agents/spiral-buddy.md"
+    echo "  ✓ $CLAUDE_DIR/settings.json"
 fi
 
 # --- 완료 ---
 echo ""
 echo "=== 설치 완료 ==="
 echo "Claude Desktop을 재시작하면 spiral_buddy MCP가 연결됩니다."
-echo ""
-echo "프로젝트별 설정은 projects/ 디렉토리를 참고하세요."
-echo "  예) iq-spiral-buddy: projects/iq-spiral-buddy/ 의 파일을 해당 레포 .claude/ 에 복사"
