@@ -62,13 +62,13 @@ Write-Host "  ✓ node_modules 준비 완료"
 # --- 2. 글로벌 에이전트 / 스킬 ---
 Write-Host "`n[2/4] 글로벌 에이전트 / 스킬 설치..." -ForegroundColor Yellow
 $agentsDir = "$userProfile\.claude\agents"
-$skillsDir  = "$userProfile\.claude\skills"
+$skillsDir  = "$userProfile\.claude\skills\spiral-buddy"
 New-Item -ItemType Directory -Force $agentsDir | Out-Null
 New-Item -ItemType Directory -Force $skillsDir  | Out-Null
 Copy-Item "$scriptDir\global\agents\spiral-buddy.md" "$agentsDir\spiral-buddy.md" -Force
-Copy-Item "$scriptDir\global\skills\spiral-buddy.md" "$skillsDir\spiral-buddy.md"  -Force
+Copy-Item "$scriptDir\global\skills\spiral-buddy\SKILL.md" "$skillsDir\SKILL.md"  -Force
 Write-Host "  ✓ ~/.claude/agents/spiral-buddy.md"
-Write-Host "  ✓ ~/.claude/skills/spiral-buddy.md"
+Write-Host "  ✓ ~/.claude/skills/spiral-buddy/SKILL.md"
 
 # --- 플레이스홀더 치환 헬퍼 ---
 function Resolve-Template([string]$content) {

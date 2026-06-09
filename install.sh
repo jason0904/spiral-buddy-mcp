@@ -63,11 +63,11 @@ echo "  ✓ node_modules 준비 완료"
 # --- 2. 글로벌 에이전트 / 스킬 ---
 echo ""
 echo "[2/4] 글로벌 에이전트 / 스킬 설치..."
-mkdir -p "$HOME/.claude/agents" "$HOME/.claude/skills"
+mkdir -p "$HOME/.claude/agents" "$HOME/.claude/skills/spiral-buddy"
 cp "$SCRIPT_DIR/global/agents/spiral-buddy.md" "$HOME/.claude/agents/spiral-buddy.md"
-cp "$SCRIPT_DIR/global/skills/spiral-buddy.md"  "$HOME/.claude/skills/spiral-buddy.md"
+cp "$SCRIPT_DIR/global/skills/spiral-buddy/SKILL.md" "$HOME/.claude/skills/spiral-buddy/SKILL.md"
 echo "  ✓ ~/.claude/agents/spiral-buddy.md"
-echo "  ✓ ~/.claude/skills/spiral-buddy.md"
+echo "  ✓ ~/.claude/skills/spiral-buddy/SKILL.md"
 
 # --- 플레이스홀더 치환 ---
 render_template() {
