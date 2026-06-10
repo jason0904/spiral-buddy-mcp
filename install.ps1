@@ -33,12 +33,16 @@ if (-not $VaultName) {
     $VaultName = Read-Host "Vault 이름 (예: Obsidian Vault)"
 }
 if (-not $RoadmapRoot) {
-    $RoadmapRoot = Read-Host "로드맵 루트 경로 (Enter 시 Vault 안에 spiral-roadmaps 생성)"
-    if (-not $RoadmapRoot) { $RoadmapRoot = "$VaultPath\spiral-roadmaps" }
+    Write-Host ""
+    Write-Host "  [로드맵 루트란?]" -ForegroundColor Cyan
+    Write-Host "  내가 만든 학습 로드맵(.md 챕터 모음 폴더)들을 모아두는 디렉토리입니다."
+    Write-Host "  설정하면 spiral_list_roadmaps에 'Local' 로드맵으로 표시됩니다."
+    Write-Host "  로컬 로드맵을 안 쓰면 비워두세요 — 노트 저장 등 나머지 기능은 그대로 동작합니다."
+    $RoadmapRoot = Read-Host "  로드맵 루트 경로 (Enter = 사용 안 함)"
 }
 
-# 로드맵 루트가 없으면 생성 (없으면 MCP 시작 시 에러남)
-if (-not (Test-Path $RoadmapRoot)) {
+# 경로를 입력했는데 없으면 생성 (존재하지 않으면 MCP 시작 시 에러남)
+if ($RoadmapRoot -and -not (Test-Path $RoadmapRoot)) {
     New-Item -ItemType Directory -Force $RoadmapRoot | Out-Null
     Write-Host "  ✓ 로드맵 루트 생성: $RoadmapRoot" -ForegroundColor DarkGray
 }
