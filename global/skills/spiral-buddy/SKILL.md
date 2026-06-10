@@ -41,6 +41,8 @@ description: Use this skill for spiral learning sessions. Invoke when the user w
 
 ### 케이스 B — 주제 없이 공부 의사만 표현한 경우 ("공부하고 싶어", "뭔가 배우고 싶어")
 
+⛔ `mcp__spiral_buddy__spiral_list_notes` 호출 금지 — 노트를 보지 않는다. 아래 순서만 따른다.
+
 1. **[코드 탐색]** `Glob`으로 프로젝트 파일 구조 파악 → 핵심 파일 2-3개를 `Read`로 읽는다.
    - 읽으면서 **트집 잡을 지점**을 찾는다: 복잡한 로직, 미묘한 패턴, 놓치기 쉬운 엣지 케이스, 설계 결정의 이유가 궁금한 부분.
    - 코드 분석 결과는 절대 출력하지 않는다.
