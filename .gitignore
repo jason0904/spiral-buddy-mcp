@@ -8,6 +8,9 @@ config.json
 # MCP 의존성 (npm install로 생성)
 mcp/node_modules/
 
+# oh-my-claudecode 세션 상태
+.omc/
+
 # OS
 .DS_Store
 Thumbs.db

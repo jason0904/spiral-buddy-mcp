@@ -1,7 +1,0 @@
-{
-  "tool_name": "Bash",
-  "tool_input_preview": "{\"command\":\"NODE_PATH=\\\"/opt/homebrew/bin/node\\\"; MCP_DIR=\\\"/Users/test/spiral-buddy-mcp/mcp\\\"; VAULT_PATH=\\\"/Users/test/Documents/Obsidian Vault\\\"; VAULT_NAME=\\\"Obsidian Vault\\\"; ROADMAP_ROOT=\\\"/User...",
-  "error": "Exit code 49\nPython was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.",
-  "timestamp": "2026-06-10T07:57:59.124Z",
-  "retry_count": 1
-}
