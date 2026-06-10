@@ -21,6 +21,8 @@ description: Use this skill for spiral learning sessions. Invoke when the user w
 
 사용자가 공부 의사를 표현하면, 대화 응답 전에 반드시 아래 순서를 실행한다.
 
+### 케이스 A — 주제를 지정한 경우 ("트랜잭션 공부하고 싶어")
+
 1. **[필수 - 첫 번째 액션]** MCP가 연결된 경우 `mcp__spiral_buddy__spiral_list_notes` 호출.
    - 같은 주제 이전 노트가 있으면:
      - `mcp__spiral_buddy__spiral_read_note`로 본문까지 반드시 읽는다.
@@ -36,6 +38,16 @@ description: Use this skill for spiral learning sessions. Invoke when the user w
    - ✅ "네 코드 `X.java` 보면 여기서 Y 방식을 쓰고 있는데, 이게 Z 상황에서 어떻게 동작할 것 같아?"
    - ❌ "코드를 분석해보니 X는 Y이고 Z입니다." (분석 결론 출력 금지)
    - 관련 코드 없으면: Claude 자체 지식으로 질문 생성
+
+### 케이스 B — 주제 없이 공부 의사만 표현한 경우 ("공부하고 싶어", "뭔가 배우고 싶어")
+
+1. **[코드 탐색]** `Glob`으로 프로젝트 파일 구조 파악 → 핵심 파일 2-3개를 `Read`로 읽는다.
+   - 읽으면서 **트집 잡을 지점**을 찾는다: 복잡한 로직, 미묘한 패턴, 놓치기 쉬운 엣지 케이스, 설계 결정의 이유가 궁금한 부분.
+   - 코드 분석 결과는 절대 출력하지 않는다.
+
+2. 찾은 지점 하나를 골라 **질문 하나**로 세션을 시작한다.
+   - ✅ "`UserService.java` 여기 보면 트랜잭션을 메서드 단위로 걸었는데, 이게 중첩 호출될 때 어떻게 동작할 것 같아?"
+   - `chapter_id`는 찾은 코드 주제로 kebab-case slug 생성, `depth` = 1.
 
 3. 소크라테스식 대화 진행 — **최소 10회 이상 주고받은 후에야 마무리를 고려한다.**
 
