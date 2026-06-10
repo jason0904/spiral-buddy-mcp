@@ -1,4 +1,15 @@
 {
+  "permissions": {
+    "allow": [
+      "mcp__spiral_buddy__spiral_list_roadmaps",
+      "mcp__spiral_buddy__spiral_list_chapters",
+      "mcp__spiral_buddy__spiral_get_chapter_context",
+      "mcp__spiral_buddy__spiral_list_notes",
+      "mcp__spiral_buddy__spiral_read_note",
+      "mcp__spiral_buddy__spiral_save_note",
+      "mcp__spiral_buddy__spiral_search"
+    ]
+  },
   "hooks": {
     "SubagentStart": [
       {
