@@ -3,8 +3,9 @@
 # 전제: Node.js, git 설치되어 있어야 함
 
 param(
-    [string]$VaultPath = "",   # Obsidian Vault 경로 (비우면 질문함)
-    [string]$VaultName = ""    # Vault 이름 (비우면 질문함)
+    [string]$VaultPath = "",    # Obsidian Vault 경로 (비우면 질문함)
+    [string]$VaultName = "",    # Vault 이름 (비우면 질문함)
+    [string]$RoadmapRoot = ""   # 로드맵 루트 경로 (비우면 질문함, Enter 시 Vault 안에 생성)
 )
 
 $ErrorActionPreference = "Stop"
@@ -21,6 +22,7 @@ if (Test-Path $configPath) {
     $savedConfig = Get-Content $configPath -Raw | ConvertFrom-Json
     if (-not $VaultPath -and $savedConfig.vaultPath) { $VaultPath = $savedConfig.vaultPath }
     if (-not $VaultName -and $savedConfig.vaultName) { $VaultName = $savedConfig.vaultName }
+    if (-not $RoadmapRoot -and $savedConfig.roadmapRoot) { $RoadmapRoot = $savedConfig.roadmapRoot }
 }
 
 # --- 입력값 수집 ---
@@ -30,13 +32,25 @@ if (-not $VaultPath) {
 if (-not $VaultName) {
     $VaultName = Read-Host "Vault 이름 (예: Obsidian Vault)"
 }
+if (-not $RoadmapRoot) {
+    $RoadmapRoot = Read-Host "로드맵 루트 경로 (Enter 시 Vault 안에 spiral-roadmaps 생성)"
+    if (-not $RoadmapRoot) { $RoadmapRoot = "$VaultPath\spiral-roadmaps" }
+}
+
+# 로드맵 루트가 없으면 생성 (없으면 MCP 시작 시 에러남)
+if (-not (Test-Path $RoadmapRoot)) {
+    New-Item -ItemType Directory -Force $RoadmapRoot | Out-Null
+    Write-Host "  ✓ 로드맵 루트 생성: $RoadmapRoot" -ForegroundColor DarkGray
+}
 
 # --- config.json 저장 ---
-@{ vaultPath = $VaultPath; vaultName = $VaultName } | ConvertTo-Json | Out-File $configPath -Encoding utf8
+@{ vaultPath = $VaultPath; vaultName = $VaultName; roadmapRoot = $RoadmapRoot } | ConvertTo-Json | Out-File $configPath -Encoding utf8
 Write-Host "  ✓ config.json 저장됨" -ForegroundColor DarkGray
 
 # --- Node.js 경로 감지 ---
-$nodePath = (Get-Command node -ErrorAction SilentlyContinue)?.Source
+# PowerShell 5.1 호환 (?. 연산자 사용 금지)
+$nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+$nodePath = if ($nodeCmd) { $nodeCmd.Source } else { $null }
 if (-not $nodePath) {
     Write-Host "❌ Node.js를 찾을 수 없습니다. https://nodejs.org 에서 설치 후 다시 실행하세요." -ForegroundColor Red
     exit 1
@@ -72,13 +86,16 @@ Write-Host "  ✓ ~/.claude/skills/spiral-buddy/SKILL.md"
 
 # --- 플레이스홀더 치환 헬퍼 ---
 function Resolve-Template([string]$content) {
-    $nodeEsc = $nodePath  -replace '\\', '\\\\'
-    $mcpEsc  = $mcpDir    -replace '\\', '\\\\'
-    $vaultEsc = $VaultPath -replace '\\', '\\\\'
+    # JSON 원문에서 \ 하나는 \\ 로 표기되어야 함 (.NET regex 치환에서 '\\'는 리터럴 2글자)
+    $nodeEsc = $nodePath  -replace '\\', '\\'
+    $mcpEsc  = $mcpDir    -replace '\\', '\\'
+    $vaultEsc = $VaultPath -replace '\\', '\\'
+    $roadmapEsc = $RoadmapRoot -replace '\\', '\\'
     $content = $content -replace '%%NODE_PATH%%',  $nodeEsc
     $content = $content -replace '%%MCP_DIR%%',    $mcpEsc
     $content = $content -replace '%%VAULT_PATH%%', $vaultEsc
     $content = $content -replace '%%VAULT_NAME%%', $VaultName
+    $content = $content -replace '%%ROADMAP_ROOT%%', $roadmapEsc
     return $content
 }
 

@@ -1,0 +1,129 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1781074535224,
+  "projectRoot": "C:\\Users\\Jeshin Kim\\Documents\\작업\\spiral-buddy-mcp",
+  "techStack": {
+    "languages": [],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "desktop": {
+      "path": "desktop",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1781074535152,
+      "keyFiles": [
+        "claude_desktop_config.json"
+      ]
+    },
+    "global": {
+      "path": "global",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1781074535152,
+      "keyFiles": []
+    },
+    "mcp": {
+      "path": "mcp",
+      "purpose": null,
+      "fileCount": 3,
+      "lastAccessed": 1781074535153,
+      "keyFiles": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "tsconfig.json"
+      ]
+    },
+    "projects": {
+      "path": "projects",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1781074535153,
+      "keyFiles": []
+    },
+    "mcp\\src": {
+      "path": "mcp\\src",
+      "purpose": "Source code",
+      "fileCount": 12,
+      "lastAccessed": 1781074535156,
+      "keyFiles": [
+        "categories.ts",
+        "claude.ts",
+        "config.ts"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "install.ps1",
+      "accessCount": 7,
+      "lastAccessed": 1781078369307,
+      "type": "file"
+    },
+    {
+      "path": "global\\agents\\spiral-buddy.md",
+      "accessCount": 3,
+      "lastAccessed": 1781074917681,
+      "type": "file"
+    },
+    {
+      "path": "global\\skills\\spiral-buddy\\SKILL.md",
+      "accessCount": 3,
+      "lastAccessed": 1781074924049,
+      "type": "file"
+    },
+    {
+      "path": "install.sh",
+      "accessCount": 2,
+      "lastAccessed": 1781078261770,
+      "type": "file"
+    },
+    {
+      "path": "mcp\\src\\config.ts",
+      "accessCount": 1,
+      "lastAccessed": 1781078173953,
+      "type": "file"
+    },
+    {
+      "path": "desktop\\claude_desktop_config.json",
+      "accessCount": 1,
+      "lastAccessed": 1781078195489,
+      "type": "file"
+    },
+    {
+      "path": "projects\\iq-spiral-buddy\\.mcp.json",
+      "accessCount": 1,
+      "lastAccessed": 1781078205585,
+      "type": "file"
+    },
+    {
+      "path": "config.example.json",
+      "accessCount": 1,
+      "lastAccessed": 1781078446714,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

@@ -15,11 +15,13 @@ echo "=== Claude Configs 설치 (macOS) ==="
 # --- config.json 로드 ---
 VAULT_PATH=""
 VAULT_NAME=""
+ROADMAP_ROOT=""
 
 if [ -f "$CONFIG_PATH" ]; then
     echo "  config.json 발견 — 저장된 설정을 불러옵니다."
     VAULT_PATH=$(python3 -c "import json; d=json.load(open('$CONFIG_PATH')); print(d.get('vaultPath',''))")
     VAULT_NAME=$(python3 -c "import json; d=json.load(open('$CONFIG_PATH')); print(d.get('vaultName',''))")
+    ROADMAP_ROOT=$(python3 -c "import json; d=json.load(open('$CONFIG_PATH')); print(d.get('roadmapRoot',''))")
 fi
 
 # --- 입력값 수집 ---
@@ -29,10 +31,20 @@ read -p "Obsidian Vault 경로 [${VAULT_PATH:-예: /Users/yourname/Documents/Obs
 read -p "Vault 이름 [${VAULT_NAME:-예: Obsidian Vault}]: " INPUT
 [ -n "$INPUT" ] && VAULT_NAME="$INPUT"
 
+read -p "로드맵 루트 경로 [${ROADMAP_ROOT:-Enter 시 Vault 안에 spiral-roadmaps 생성}]: " INPUT
+[ -n "$INPUT" ] && ROADMAP_ROOT="$INPUT"
+[ -z "$ROADMAP_ROOT" ] && ROADMAP_ROOT="$VAULT_PATH/spiral-roadmaps"
+
+# 로드맵 루트가 없으면 생성 (없으면 MCP 시작 시 에러남)
+if [ ! -d "$ROADMAP_ROOT" ]; then
+    mkdir -p "$ROADMAP_ROOT"
+    echo "  ✓ 로드맵 루트 생성: $ROADMAP_ROOT"
+fi
+
 # --- config.json 저장 ---
 python3 -c "
 import json
-data = {'vaultPath': '$VAULT_PATH', 'vaultName': '$VAULT_NAME'}
+data = {'vaultPath': '$VAULT_PATH', 'vaultName': '$VAULT_NAME', 'roadmapRoot': '$ROADMAP_ROOT'}
 with open('$CONFIG_PATH', 'w') as f:
     json.dump(data, f, indent=2, ensure_ascii=False)
 print('  ✓ config.json 저장됨')
@@ -70,12 +82,15 @@ echo "  ✓ ~/.claude/agents/spiral-buddy.md"
 echo "  ✓ ~/.claude/skills/spiral-buddy/SKILL.md"
 
 # --- 플레이스홀더 치환 ---
+# 주의: 템플릿의 args 경로는 Windows 백슬래시(\\) 기준이므로 macOS에서는 / 로 변환해야 함
 render_template() {
     local content="$1"
     content="${content//%%NODE_PATH%%/$NODE_PATH}"
     content="${content//%%MCP_DIR%%/$MCP_DIR}"
     content="${content//%%VAULT_PATH%%/$VAULT_PATH}"
     content="${content//%%VAULT_NAME%%/$VAULT_NAME}"
+    content="${content//%%ROADMAP_ROOT%%/$ROADMAP_ROOT}"
+    content="${content//\\\\//}"
     echo "$content"
 }
 

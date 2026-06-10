@@ -9,7 +9,8 @@
       "env": {
         "ANTHROPIC_API_KEY": "not-used",
         "SPIRAL_VAULT_PATH": "%%VAULT_PATH%%",
-        "SPIRAL_VAULT_NAME": "%%VAULT_NAME%%"
+        "SPIRAL_VAULT_NAME": "%%VAULT_NAME%%",
+        "SPIRAL_ROADMAP_ROOT": "%%ROADMAP_ROOT%%"
       }
     }
   }
