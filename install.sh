@@ -88,15 +88,25 @@ echo "  ✓ ~/.claude/skills/spiral-buddy/SKILL.md"
 
 # --- 플레이스홀더 치환 ---
 # 주의: 템플릿의 args 경로는 Windows 백슬래시(\\) 기준이므로 macOS에서는 / 로 변환해야 함
+# bash 파라미터 치환의 백슬래시 패턴은 macOS 기본 bash 3.2에서 동작이 다르므로 python3 사용
 render_template() {
-    local content="$1"
-    content="${content//%%NODE_PATH%%/$NODE_PATH}"
-    content="${content//%%MCP_DIR%%/$MCP_DIR}"
-    content="${content//%%VAULT_PATH%%/$VAULT_PATH}"
-    content="${content//%%VAULT_NAME%%/$VAULT_NAME}"
-    content="${content//%%ROADMAP_ROOT%%/$ROADMAP_ROOT}"
-    content="${content//\\\\//}"
-    echo "$content"
+    TEMPLATE_CONTENT="$1" \
+    RT_NODE_PATH="$NODE_PATH" \
+    RT_MCP_DIR="$MCP_DIR" \
+    RT_VAULT_PATH="$VAULT_PATH" \
+    RT_VAULT_NAME="$VAULT_NAME" \
+    RT_ROADMAP_ROOT="$ROADMAP_ROOT" \
+    python3 -c "
+import os
+c = os.environ['TEMPLATE_CONTENT']
+c = c.replace('%%NODE_PATH%%', os.environ['RT_NODE_PATH'])
+c = c.replace('%%MCP_DIR%%', os.environ['RT_MCP_DIR'])
+c = c.replace('%%VAULT_PATH%%', os.environ['RT_VAULT_PATH'])
+c = c.replace('%%VAULT_NAME%%', os.environ['RT_VAULT_NAME'])
+c = c.replace('%%ROADMAP_ROOT%%', os.environ['RT_ROADMAP_ROOT'])
+c = c.replace(chr(92)*2, '/')
+print(c)
+"
 }
 
 # --- 3. Claude Desktop config ---
