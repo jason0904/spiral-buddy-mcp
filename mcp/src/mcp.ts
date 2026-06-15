@@ -687,7 +687,7 @@ async function main() {
       lines.push("");
       lines.push(`- **경로**: \`${writtenPath}\``);
       lines.push(
-        `- **로드맵**: ${roadmap.name} · **챕터**: \`${chapter_id}\` · **depth**: ${depth}`,
+        `- **로드맵**: ${resolvedRoadmapName} · **챕터**: \`${chapter_id}\` · **depth**: ${depth}`,
       );
       if (missing.length > 0) {
         lines.push("");
